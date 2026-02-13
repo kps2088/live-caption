@@ -1,0 +1,125 @@
+/* ================= ui.qml ================= */
+
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import QtQuick.Window 2.15
+
+Window {
+    id: root
+    width: 900
+    height: 220
+    visible: true
+    flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+    color: "transparent"
+
+    /* ================= 배경 ================= */
+    Rectangle {
+        anchors.fill: parent
+        radius: 12
+        color: "black"
+        opacity: AppState.backgroundOpacity
+
+        MouseArea {
+            anchors.fill: parent
+            onPressed: root.startSystemMove()
+        }
+    }
+
+    /* ================= 자막 ================= */
+    Text {
+        id: subtitle
+        anchors.centerIn: parent
+        width: parent.width - 40
+        wrapMode: Text.Wrap
+        horizontalAlignment: Text.AlignHCenter
+        color: "white"
+        font.pixelSize: AppState.fontSize
+        text: "자막 표시 테스트"
+
+        Connections {
+            target: AppState
+            function onSubtitleChanged(t) {
+                subtitle.text = t
+            }
+        }
+    }
+
+    /* ================= Hover 감지 영역 (상단) ================= */
+    Rectangle {
+        id: hoverTrigger
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 56
+        color: "transparent"
+
+        HoverHandler {
+            id: topHover
+        }
+    }
+
+    /* ================= 제어바 ================= */
+    Rectangle {
+        id: controlBar
+        z: 11
+        width: parent.width
+        height: 56
+        anchors.top: parent.top
+        radius: 12
+        color: "#1f1f1f"
+
+        HoverHandler {
+            id: barHover
+        }
+
+        property bool active: topHover.hovered || barHover.hovered || langCombo.popup.visible
+
+        opacity: active ? 1 : 0
+        visible: opacity > 0
+
+        Behavior on opacity {
+            NumberAnimation { duration: 160 }
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: 10
+            spacing: 14
+
+            ComboBox {
+                id: langCombo
+                Layout.preferredWidth: 160
+                model: AppState.languages
+                textRole: "label"
+                valueRole: "value"
+
+                onActivated: AppState.setSelectedLanguage(currentValue)
+            }
+
+            Slider {
+                Layout.preferredWidth: 160
+                from: 12
+                to: 40
+                value: AppState.fontSize
+                onMoved: AppState.setFontSize(value)
+            }
+
+            Slider {
+                Layout.preferredWidth: 160
+                from: 1.0
+                to: 0.0
+                stepSize: 0.01
+                value: AppState.backgroundOpacity
+                onMoved: AppState.setOpacity(value)
+            }
+
+            Button {
+                text: "✕"
+                Layout.preferredWidth: 24
+                Layout.preferredHeight: 24
+                onClicked: Qt.quit()
+            }
+        }
+    }
+}
